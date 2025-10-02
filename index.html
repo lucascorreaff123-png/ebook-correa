@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Ebook Corrêa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f9f9f9; color: #333; }
+    header { background: #4A90E2; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 2em; }
+    main { max-width: 500px; margin: 30px auto; background: #fff; padding: 20px;
+           border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .price { font-size: 1.4em; color: #27ae60; margin: 10px 0; }
+    form { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+    input { padding: 12px; border-radius: 6px; border: 1px solid #ccc; font-size: 1em; }
+    button { background: #27ae60; color: white; border: none; padding: 14px;
+             border-radius: 6px; font-size: 1.1em; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #219150; }
+    .pix-box { margin: 20px 0; padding: 15px; background: #f0f8ff;
+               border: 1px solid #4A90E2; border-radius: 8px; text-align: center; }
+    .pix-key { font-size: 1.2em; font-weight: bold; color: #4A90E2; }
+    footer { text-align: center; font-size: 0.9em; margin: 30px 0; color: #777; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Ebook Corrêa</h1>
+    <p>Descubra conhecimento por apenas R$ 5,00</p>
+  </header>
+
+  <main>
+    <h2>Sobre o e-book</h2>
+    <p>Este material foi preparado com carinho para trazer informações valiosas.
+    Adquira agora por um preço acessível e receba direto no seu e-mail após a confirmação do pagamento.</p>
+
+    <div class="price">Preço: R$ 5,00</div>
+
+    <div class="pix-box">
+      <p>Faça o pagamento via PIX para a chave:</p>
+      <div class="pix-key">13989029932</div>
+    </div>
+
+    <h3>Preencha seus dados para receber</h3>
+    <form id="buyForm">
+      <input name="name" placeholder="Seu nome completo" required>
+      <input name="email" type="email" placeholder="Seu melhor e-mail" required>
+      <input name="phone" placeholder="Telefone (opcional)">
+      <button type="submit">Confirmar compra</button>
+    </form>
+
+    <div id="result"></div>
+  </main>
+
+  <footer>
+    &copy; 2025 Ebook Corrêa — Todos os direitos reservados
+  </footer>
+
+  <script>
+    document.getElementById('buyForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      const resp = await fetch('/api/create-order',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      });
+      const j = await resp.json();
+      if(j.error) { 
+        document.getElementById('result').innerText = j.error; 
+        return; 
+      }
+      document.getElementById('result').innerHTML = `
+        <p><b>Pedido criado com sucesso!</b></p>
+        <p>Número do pedido: ${j.orderId}</p>
+        <p>Valor: R$ ${j.amount}</p>
+        <p>Finalize o pagamento via PIX para a chave <b>${j.pixKey}</b>.</p>
+        <p>Após o pagamento, seu e-book será liberado.</p>
+      `;
+    }
+  </script>
+</body>
+</html>
